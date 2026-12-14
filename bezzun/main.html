@@ -1,1 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bezzun Mukheef</title>
+  <link rel="icon" type="image/x-icon" href="/icon.png">
+  <style>
+    body {
+      font-family: monospace;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+      background-color: #C2A2D4;
+    }
 
+    .window {
+      background-color: rgba(18, 5, 20, 0.8);
+      border: 2px solid #444;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      padding: 20px;
+      max-width: 800px;
+      width: 100%;
+      margin: 20px;
+      position: relative;
+      box-sizing: border-box;
+    }
+
+    .header {
+      background-color: #222;
+      color: #fff;
+      padding: 10px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .window-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .close-btn {
+      width: 15px;
+      height: 15px;
+      background-color: red;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+    .close-btn:focus { outline: none; }
+    .close-btn:hover { background-color: darkred; }
+
+    .prompt {
+      color: #0f0;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: left;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cmd {
+      color: #fff;
+      margin-left: 10px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .cursor {
+      width: 10px;
+      height: 20px;
+      background-color: #fff;
+      margin-left: 5px;
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      0% { opacity: 1; }
+      50% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    .frame {
+      margin-top: 16px;
+      background-color: #111;
+      border: 2px solid #444;
+      border-radius: 6px;
+      height: 60vh;
+      max-height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #slide {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    #slide.visible { opacity: 1; }
+
+    #msg {
+      color: #aaa;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .output {
+      margin-top: 10px;
+      line-height: 1.5;
+      text-align: left;
+      font-size: 16px;
+    }
+
+    .filename { color: #ff9933; }
+    .count { color: #aaa; font-size: 14px; }
+
+    .button-container {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .button {
+      display: inline-block;
+      border: none;
+      color: white;
+      text-align: center;
+      text-decoration: none;
+      font-family: monospace;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 15px 32px;
+      border-radius: 4px;
+      background-color: #222;
+      margin: 10px;
+    }
+    .button:hover { background-color: rgb(87, 12, 72); }
+
+    @media (max-width: 768px) {
+      body { padding: 10px; }
+      .window { padding: 10px; margin: 0; }
+      .frame { height: 45vh; }
+      .button-container { gap: 0; }
+      .button { padding: 12px 20px; margin: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="header">
+      <span class="window-title">Gallery</span>
+      <button class="close-btn" onclick="history.back()" title="Back"></button>
+    </div>
+
+    <div class="prompt">
+      root@potato:~$
+      <span class="cmd">
+        feh --random images/
+        <span class="cursor"></span>
+      </span>
+    </div>
+
+    <div class="frame">
+      <img id="slide" alt="">
+      <div id="msg">loading images...</div>
+    </div>
+
+    <div class="output">
+      &gt; <span class="filename" id="filename">-</span>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="button-container">
+      <button class="button" id="pauseBtn">Pause</button>
+      <button class="button" id="nextBtn">Next</button>
+      <a href="/" class="button">Home</a>
+    </div>
+  </div>
+
+  <script>
+    // ===== Settings =====
+    const IMAGE_FOLDER = "images/";   
+    const DELAY_SECONDS = 5;          
+    let images = [
+      "photo1.jpg",
+       "photo2.png",
+       "photo3.png",
+       "photo4.png",
+       "photo5.png",
+       "photo6.png",
+    ];
+    // ====================
+
+    const slide = document.getElementById("slide");
+    const msg = document.getElementById("msg");
+    const filenameEl = document.getElementById("filename");
+    const countEl = document.getElementById("count");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const exts = /\.(jpe?g|png|gif|webp|bmp|svg|avif)$/i;
+    let lastIndex = -1;
+    let timer = null;
+    let shown = 0;
+
+    async function loadFromFolder() {
+      const res = await fetch(IMAGE_FOLDER);
+      if (!res.ok) throw new Error("No folder listing");
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const found = [...doc.querySelectorAll("a")]
+        .map(a => decodeURIComponent((a.getAttribute("href") || "").split("?")[0]))
+        .filter(href => exts.test(href))
+        .map(href => href.split("/").pop());
+      return [...new Set(found)];
+    }
+
+    function pickRandom() {
+      if (images.length === 1) return 0;
+      let i;
+      do { i = Math.floor(Math.random() * images.length); }
+      while (i === lastIndex);
+      return i;
+    }
+
+    function showNext() {
+      const i = pickRandom();
+      lastIndex = i;
+      const next = new Image();
+      next.onload = () => {
+        slide.classList.remove("visible");
+        setTimeout(() => {
+          slide.src = next.src;
+          slide.alt = images[i];
+          filenameEl.textContent = images[i];
+          shown++;
+          countEl.textContent = `[${shown}] ${images.length} files`;
+          slide.classList.add("visible");
+        }, 400);
+      };
+      next.onerror = () => {
+        images.splice(i, 1);           // drop broken files
+        lastIndex = -1;
+        if (images.length) showNext();
+      };
+      next.src = IMAGE_FOLDER + images[i];
+    }
+
+    function play() {
+      clearInterval(timer);
+      timer = setInterval(showNext, DELAY_SECONDS * 1000);
+      pauseBtn.textContent = "Pause";
+    }
+
+    function pause() {
+      clearInterval(timer);
+      timer = null;
+      pauseBtn.textContent = "Play";
+    }
+
+    pauseBtn.addEventListener("click", () => timer ? pause() : play());
+    nextBtn.addEventListener("click", () => { showNext(); if (timer) play(); });
+
+    async function start() {
+      if (images.length === 0) {
+        try { images = await loadFromFolder(); } catch (e) {}
+      }
+      if (images.length === 0) {
+        msg.innerHTML = "ls: cannot access 'images/': no images found<br><br>" +
+                        "Add file names to the <span class='filename'>images</span> list in main.html.";
+        return;
+      }
+      msg.remove();
+      showNext();
+      play();
+    }
+
+    start();
+  </script>
+</body>
+</html>
