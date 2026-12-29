@@ -296,21 +296,36 @@ body::before {
     <div class="blog-section" id="blog">
       <h2>Blog</h2>
       <h3>Most Recent</h3>
-      <ul>
-        <li>
-          <a href="https://islamukheef.medium.com/building-a-linux-style-file-explorer-recreating-the-ls-command-in-c-71ecce6d79ad" class="blog-title">Linux-Style File Explorer: Recreating the ‘ls’ Command in C</a>
-          <span class="blog-date">- Feb 01, 2025</span>
-        </li>
-        <li>
-          <a href="https://islamukheef.medium.com/implementing-the-undo-ctrl-z-functionality-with-circular-queues-in-c-fcce951ea14f" class="blog-title">Undo Functionality with Circular Queues in C</a>
-          <span class="blog-date">- Dec 30, 2024</span>
-        </li>
-        <li>
-          <a href="https://islamukheef.medium.com/implementing-the-redo-ctrl-y-functionality-with-circular-queues-in-c-26ee16c83f1b" class="blog-title">Extending Undo logic to implement Redo</a>
-          <span class="blog-date">- Dec 31, 2024</span>
-        </li>
-        
-      </ul>
+      <ul id="recent-posts">
+  <li><a href="https://blog.mukheef.ca/" class="blog-title">Read the blog</a></li>
+</ul>
+<script>
+  fetch("https://blog.mukheef.ca/feed.xml")
+    .then(r => r.text())
+    .then(xml => {
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      const posts = [...doc.querySelectorAll("entry")]
+        .filter(e => ![...e.querySelectorAll("category")].some(c => c.getAttribute("term") === "update"))
+        .slice(0, 3);
+      if (!posts.length) return;
+      const list = document.getElementById("recent-posts");
+      list.innerHTML = "";
+      for (const e of posts) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = e.querySelector("link").getAttribute("href");
+        a.className = "blog-title";
+        a.textContent = e.querySelector("title").textContent;
+        const date = document.createElement("span");
+        date.className = "blog-date";
+        date.textContent = " - " + new Date(e.querySelector("published").textContent)
+          .toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric", timeZone: "UTC" });
+        li.append(a, date);
+        list.append(li);
+      }
+    })
+    .catch(() => {});
+</script>
     </div>
   </div>
 </body>
